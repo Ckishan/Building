@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Building Defect Detection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🏗️ Building Defect Detection</h1>
+    <p>Upload a building image to detect defects</p>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <button onclick="predict()">Predict Defect</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+async function predict() {
+    const fileInput = document.getElementById("imageInput");
+    const resultDiv = document.getElementById("result");
+
+    if (fileInput.files.length === 0) {
+        resultDiv.innerHTML = "⚠️ Please select an image.";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    resultDiv.innerHTML = "⏳ Predicting...";
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        resultDiv.innerHTML = `
+            <strong>Defect Type:</strong> ${data.defect_type}<br>
+            <strong>Confidence:</strong> ${data.confidence} %
+        `;
+    } catch (error) {
+        resultDiv.innerHTML = "❌ Error connecting to server.";
+    }
+}
+</script>
+
+</body>
+</html>
